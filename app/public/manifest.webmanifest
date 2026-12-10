@@ -2,14 +2,14 @@
   "name": "BrandSheep",
   "short_name": "BrandSheep",
   "description": "Artes da igreja prontas no celular, com a marca certa.",
-  "start_url": "/app",
+  "start_url": "app",
   "display": "standalone",
   "background_color": "#F5F3EE",
   "theme_color": "#1F3B4D",
   "lang": "pt-BR",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }
