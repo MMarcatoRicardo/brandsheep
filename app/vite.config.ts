@@ -13,10 +13,19 @@ const spaFallback = () => ({
   },
 })
 
+// O WhatsApp (e as outras redes) só mostram a imagem da prévia com endereço completo e que exista de verdade.
+// Enquanto o domínio não está no ar, o workflow informa o endereço do Pages; sem nada, vale o domínio.
+// Sempre https: o Pages informa http enquanto o certificado do domínio não sai, e o WhatsApp prefere https.
+const SITE_URL = (process.env.SITE_URL || 'https://brandsheep.com.br').replace(/^http:/, 'https:').replace(/\/+$/, '')
+const siteUrl = () => ({
+  name: 'site-url',
+  transformIndexHtml: (html: string) => html.replaceAll('%SITE_URL%', SITE_URL),
+})
+
 export default defineConfig({
   // No Pages sem domínio o site fica em /brandsheep/; com o domínio, na raiz. O workflow informa qual.
   base: process.env.BASE_PATH ? `${process.env.BASE_PATH}/` : '/',
-  plugins: [react(), spaFallback()],
+  plugins: [react(), siteUrl(), spaFallback()],
   build: {
     chunkSizeWarningLimit: 900,
   },
