@@ -1,13 +1,33 @@
-import type { Block, Field, Format, FormatId, LayoutId } from './types';
+import type { Block, CustomSize, Field, Format, FormatId, LayoutId } from './types';
 
 export const FORMATS: Record<FormatId, Format> = {
   feed45: { id: 'feed45', label: 'Post retrato', hint: 'Instagram 4:5 · 1080 × 1350', w: 540, h: 675, scale: 2, print: false },
   feed: { id: 'feed', label: 'Post quadrado', hint: 'Instagram e Facebook · 1080 × 1080', w: 540, h: 540, scale: 2, print: false },
   story: { id: 'story', label: 'Story / Status', hint: 'Stories e Status do WhatsApp · 1080 × 1920', w: 540, h: 960, scale: 2, print: false },
   telao: { id: 'telao', label: 'Telão', hint: 'Projeção 16:9 · 1920 × 1080', w: 960, h: 540, scale: 2, print: false },
-  a4r: { id: 'a4r', label: 'A4 em pé', hint: 'Impressão · 210 × 297 mm', w: 595, h: 842, scale: 4.17, print: true },
-  a4p: { id: 'a4p', label: 'A4 deitado', hint: 'Impressão · 297 × 210 mm', w: 842, h: 595, scale: 4.17, print: true },
+  youtube: { id: 'youtube', label: 'Capa do YouTube', hint: 'Miniatura da live · 1280 × 720', w: 640, h: 360, scale: 2, print: false },
+  a4r: { id: 'a4r', label: 'A4 em pé', hint: 'Impressão · 210 × 297 mm', w: 595, h: 842, scale: 4.17, print: true, mm: [210, 297] },
+  a4p: { id: 'a4p', label: 'A4 deitado', hint: 'Impressão · 297 × 210 mm', w: 842, h: 595, scale: 4.17, print: true, mm: [297, 210] },
+  custom: { id: 'custom', label: 'Tamanho livre', hint: 'Você escolhe largura e altura', w: 540, h: 540, scale: 2, print: false },
 };
+
+export const DEFAULT_CUSTOM: CustomSize = { w: 1080, h: 1080, unit: 'px' };
+
+/** Formato da arte; no tamanho livre, calcula o desenho a partir do que a pessoa digitou. */
+export function getFormat(id: FormatId, custom?: CustomSize): Format {
+  if (id !== 'custom') return FORMATS[id];
+  const c = custom || DEFAULT_CUSTOM;
+  // em cm, a arte sai a 150 dpi (bom para faixa e banner sem pesar no celular)
+  const outW = c.unit === 'cm' ? Math.round((c.w / 2.54) * 150) : c.w;
+  const outH = c.unit === 'cm' ? Math.round((c.h / 2.54) * 150) : c.h;
+  const d = Math.max(1, Math.max(outW, outH) / 1000);
+  return {
+    id: 'custom', label: 'Tamanho livre',
+    hint: c.unit === 'cm' ? `${c.w} × ${c.h} cm` : `${c.w} × ${c.h} px`,
+    w: Math.round(outW / d), h: Math.round(outH / d), scale: d,
+    print: c.unit === 'cm', mm: c.unit === 'cm' ? [c.w * 10, c.h * 10] : undefined,
+  };
+}
 
 export const LAYOUTS: Record<LayoutId, { label: string; note: string; photos: number }> = {
   moderno: { label: 'Moderno', note: 'Faixa de cor e título forte', photos: 0 },
@@ -18,6 +38,10 @@ export const LAYOUTS: Record<LayoutId, { label: string; note: string; photos: nu
   destaque: { label: 'Foto em destaque', note: 'Foto grande e texto ao lado', photos: 1 },
   duas: { label: 'Duas fotos', note: 'Par de fotos lado a lado', photos: 2 },
   tres: { label: 'Três fotos', note: 'Mosaico com três fotos', photos: 3 },
+  cor: { label: 'Bloco de cor', note: 'Um bloco forte com a logo', photos: 0 },
+  circulo: { label: 'Foto redonda', note: 'Rosto em destaque num círculo', photos: 1 },
+  polaroid: { label: 'Foto de revelação', note: 'Foto com moldura branca, descontraída', photos: 1 },
+  quatro: { label: 'Quatro fotos', note: 'Grade de fotos do evento', photos: 4 },
 };
 
 export interface ArtType {
@@ -47,7 +71,7 @@ export const GROUPS: [ArtType['group'], string][] = [
 
 const SOCIAL: FormatId[] = ['feed45', 'feed', 'story', 'telao', 'a4r'];
 const LISTS: FormatId[] = ['feed45', 'story', 'feed', 'a4r'];
-const PHOTO_LAYOUTS: LayoutId[] = ['fundo', 'moderno', 'destaque', 'classico', 'essencial', 'duas', 'tres'];
+const PHOTO_LAYOUTS: LayoutId[] = ['fundo', 'moderno', 'destaque', 'cor', 'polaroid', 'circulo', 'classico', 'essencial', 'duas', 'tres', 'quatro'];
 
 export const fit = (text: string | undefined, soft: number, max: number) => {
   const n = (text || '').length;
@@ -70,7 +94,7 @@ const joinLine = (...p: (string | undefined)[]) => p.filter(x => x && x.trim()).
 export const TYPES: ArtType[] = [
   {
     id: 'certificado', group: 'doc', label: 'Certificado', desc: 'Batismo, EBD, apresentação, casamento', emoji: '📜',
-    formats: ['a4p', 'a4r'], layouts: ['classico', 'essencial', 'moderno'], batchField: 'nome',
+    formats: ['a4p', 'a4r'], layouts: ['classico', 'essencial', 'moderno', 'cor'], batchField: 'nome',
     fields: [
       { k: 'titulo', label: 'Título', max: 42, req: true },
       { k: 'nome', label: 'Nome de quem recebe', max: 48, req: true },
@@ -123,7 +147,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'culto', group: 'redes', label: 'Culto e pregação', desc: 'Foto do pregador e tema da mensagem', emoji: '🎤',
-    formats: SOCIAL, layouts: ['fundo', 'destaque', 'moderno', 'tres', 'classico'],
+    formats: [...SOCIAL, 'youtube'], layouts: ['fundo', 'destaque', 'circulo', 'moderno', 'cor', 'polaroid', 'tres', 'classico'],
     fields: [
       { k: 'chamada', label: 'Chamada', max: 30, placeholder: 'Ex.: Culto de celebração' },
       { k: 'titulo', label: 'Tema da mensagem', max: 44, req: true },
@@ -142,7 +166,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'versiculo', group: 'redes', label: 'Versículo', desc: 'Post ou status devocional', emoji: '📖',
-    formats: ['feed', 'feed45', 'story', 'telao'], layouts: ['tipografico', 'fundo', 'classico', 'essencial', 'moderno'],
+    formats: ['feed', 'feed45', 'story', 'telao'], layouts: ['tipografico', 'fundo', 'cor', 'classico', 'essencial', 'moderno', 'polaroid'],
     fields: [
       { k: 'texto', label: 'Texto do versículo', max: 240, req: true, area: true },
       { k: 'referencia', label: 'Referência', max: 30, req: true, half: true },
@@ -157,7 +181,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'aniversariantes', group: 'redes', label: 'Aniversariantes', desc: 'Do mês ou da semana', emoji: '🎂',
-    formats: LISTS, layouts: ['moderno', 'destaque', 'essencial', 'classico', 'fundo'],
+    formats: LISTS, layouts: ['moderno', 'cor', 'destaque', 'polaroid', 'quatro', 'essencial', 'classico', 'fundo'],
     fields: [
       { k: 'titulo', label: 'Título', max: 40, req: true },
       { k: 'subtitulo', label: 'Subtítulo', max: 60 },
@@ -173,7 +197,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'agenda', group: 'avisos', label: 'Agenda da semana', desc: 'Programação dos cultos e encontros', emoji: '🗓️',
-    formats: LISTS, layouts: ['moderno', 'essencial', 'classico', 'destaque', 'fundo'],
+    formats: LISTS, layouts: ['moderno', 'cor', 'essencial', 'classico', 'destaque', 'fundo'],
     fields: [
       { k: 'titulo', label: 'Título', max: 40, req: true },
       { k: 'periodo', label: 'Período', max: 40, req: true },
@@ -189,7 +213,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'escala', group: 'avisos', label: 'Escala de ministério', desc: 'Louvor, recepção, mídia, kids', emoji: '🧑‍🤝‍🧑',
-    formats: LISTS, layouts: ['essencial', 'moderno', 'classico'],
+    formats: LISTS, layouts: ['essencial', 'moderno', 'cor', 'classico'],
     fields: [
       { k: 'titulo', label: 'Título', max: 40, req: true },
       { k: 'periodo', label: 'Mês ou período', max: 30, req: true },
@@ -242,7 +266,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'datas', group: 'redes', label: 'Data especial', desc: 'Natal, Páscoa, Dia das Mães, aniversário da igreja', emoji: '🎄',
-    formats: SOCIAL, layouts: ['tipografico', 'fundo', 'classico', 'moderno', 'destaque'],
+    formats: SOCIAL, layouts: ['tipografico', 'fundo', 'cor', 'classico', 'moderno', 'destaque', 'polaroid'],
     fields: [
       { k: 'titulo', label: 'Título', max: 32, req: true },
       { k: 'mensagem', label: 'Mensagem', max: 160, area: true },
@@ -267,7 +291,7 @@ export const TYPES: ArtType[] = [
   },
   {
     id: 'boletim', group: 'avisos', label: 'Boletim semanal', desc: 'Palavra, destaques e agenda', emoji: '📰',
-    formats: ['a4r', 'feed45', 'story'], layouts: ['essencial', 'moderno', 'classico'],
+    formats: ['a4r', 'feed45', 'story'], layouts: ['essencial', 'moderno', 'cor', 'classico'],
     fields: [
       { k: 'titulo', label: 'Título', max: 30, req: true, half: true },
       { k: 'edicao', label: 'Data ou edição', max: 30, req: true, half: true },
@@ -309,8 +333,135 @@ export const TYPES: ArtType[] = [
     caption: f => `${f.titulo}: ${joinLine(f.data, f.hora, f.local)}.`,
   },
   {
+    id: 'oracao', group: 'avisos', label: 'Oração', desc: 'Culto, vigília e campanha de oração', emoji: '🙏',
+    formats: SOCIAL, layouts: ['fundo', 'tipografico', 'cor', 'moderno', 'essencial', 'destaque'],
+    fields: [
+      { k: 'chamada', label: 'Chamada', max: 30, placeholder: 'Ex.: Campanha' },
+      { k: 'titulo', label: 'Título', max: 36, req: true },
+      { k: 'subtitulo', label: 'Subtítulo', max: 70 },
+      { k: 'data', label: 'Quando', max: 40, req: true, half: true },
+      { k: 'hora', label: 'Horário', max: 12, half: true },
+      { k: 'detalhes', label: 'Detalhes', max: 140, area: true },
+    ],
+    defaults: { chamada: 'Campanha', titulo: '21 dias de oração', subtitulo: 'Orai sem cessar · 1 Tessalonicenses 5:17', data: '3 a 23 de março', hora: '6h', detalhes: 'Todas as manhãs no templo e pelo grupo de oração. Traga seus pedidos.' },
+    compose: f => clean([
+      P('kicker', 'chamada', f.chamada, 2.6, 'chamada'),
+      T('titulo', f.titulo, 10 * fit(f.titulo, 16, 36), 'titulo'),
+      P('sub', 'subtitulo', f.subtitulo, 3.4, 'subtitulo'),
+      info([['Quando', f.data], ['Horário', f.hora]], 'data'),
+      P('body', 'detalhes', f.detalhes, 3.1, 'detalhes'),
+    ]),
+    caption: f => `${f.titulo}: ${joinLine(f.data, f.hora)}. ${f.detalhes || ''}`.trim(),
+  },
+  {
+    id: 'live', group: 'culto', label: 'Culto ao vivo', desc: 'Capa da live e aviso da transmissão', emoji: '📺',
+    formats: ['youtube', 'feed45', 'story', 'feed'], layouts: ['fundo', 'destaque', 'circulo', 'moderno', 'cor'],
+    fields: [
+      { k: 'titulo', label: 'Título da mensagem', max: 44, req: true },
+      { k: 'pregador', label: 'Quem prega', max: 40, half: true },
+      { k: 'data', label: 'Dia e horário', max: 30, half: true },
+      { k: 'canal', label: 'Onde assistir', max: 40, placeholder: 'YouTube · @suaigreja' },
+    ],
+    defaults: { titulo: 'Raízes que sustentam', pregador: 'Pr. João Mendes', data: 'Domingo, 19h', canal: 'YouTube · @ibmontesiao' },
+    compose: f => clean([
+      P('kicker', 'aovivo', '● Ao vivo', 2.8),
+      T('titulo', f.titulo, 10 * fit(f.titulo, 16, 44), 'titulo'),
+      P('sub', 'pregador', joinLine(f.pregador, f.data), 3.6, 'pregador'),
+      P('meta', 'canal', f.canal, 3, 'canal'),
+    ]),
+    caption: f => `Ao vivo: ${f.titulo}${f.pregador ? `, com ${f.pregador}` : ''}. ${joinLine(f.data, f.canal)}`,
+  },
+  {
+    id: 'frase', group: 'redes', label: 'Frase da pregação', desc: 'O trecho marcante do sermão', emoji: '💬',
+    formats: ['feed', 'feed45', 'story'], layouts: ['circulo', 'fundo', 'tipografico', 'destaque', 'cor', 'classico'],
+    fields: [
+      { k: 'frase', label: 'Frase', max: 180, req: true, area: true },
+      { k: 'autor', label: 'Quem disse', max: 40, req: true, half: true },
+      { k: 'referencia', label: 'Mensagem ou versículo', max: 40, half: true },
+    ],
+    defaults: { frase: 'Raízes profundas não têm medo do vento.', autor: 'Pr. João Mendes', referencia: 'Série Raízes · Colossenses 2:7' },
+    compose: f => clean([
+      P('quote', 'frase', `“${f.frase}”`, 6.4 * fit(f.frase, 50, 180), 'frase'),
+      P('sub', 'autor', f.autor, 3.4, 'autor'),
+      P('ref', 'referencia', f.referencia, 2.8, 'referencia'),
+    ]),
+    caption: f => `“${f.frase}” (${f.autor})`,
+  },
+  {
+    id: 'convite', group: 'redes', label: 'Convite', desc: 'Casamento, culto especial, aniversário', emoji: '💌',
+    formats: ['feed45', 'story', 'a4r', 'feed'], layouts: ['classico', 'polaroid', 'circulo', 'fundo', 'essencial', 'cor'],
+    fields: [
+      { k: 'chamada', label: 'Chamada', max: 40, placeholder: 'Ex.: Com alegria convidamos para' },
+      { k: 'titulo', label: 'O quê', max: 40, req: true },
+      { k: 'nomes', label: 'Nomes', max: 60 },
+      { k: 'data', label: 'Data', max: 40, req: true, half: true },
+      { k: 'hora', label: 'Horário', max: 12, half: true },
+      { k: 'local', label: 'Local', max: 60 },
+    ],
+    defaults: { chamada: 'Com alegria convidamos para o', titulo: 'Casamento', nomes: 'Ana Clara & Pedro Henrique', data: 'Sábado, 12 de junho', hora: '16h', local: 'Templo principal' },
+    compose: f => clean([
+      P('lead', 'chamada', f.chamada, 3.2, 'chamada'),
+      T('titulo', f.titulo, 8.4 * fit(f.titulo, 16, 40), 'titulo'),
+      P('name', 'nomes', f.nomes, 6 * fit(f.nomes, 24, 60), 'nomes'),
+      info([['Data', f.data], ['Horário', f.hora], ['Local', f.local]], 'data'),
+    ]),
+    caption: f => `${f.chamada || ''} ${f.titulo}${f.nomes ? ` de ${f.nomes}` : ''}: ${joinLine(f.data, f.hora, f.local)}.`.trim(),
+  },
+  {
+    id: 'dizimo', group: 'culto', label: 'Dízimos e ofertas', desc: 'Chave Pix e dados para contribuir', emoji: '💝',
+    formats: ['feed45', 'story', 'telao', 'a4r'], layouts: ['moderno', 'cor', 'essencial', 'classico', 'fundo'],
+    fields: [
+      { k: 'titulo', label: 'Título', max: 32, req: true },
+      { k: 'versiculo', label: 'Versículo', max: 120, area: true },
+      { k: 'pix', label: 'Chave Pix', max: 60, req: true },
+      { k: 'titular', label: 'Titular / banco', max: 60 },
+    ],
+    defaults: { titulo: 'Dízimos e ofertas', versiculo: 'Cada um contribua segundo propôs no seu coração; Deus ama quem dá com alegria. (2 Coríntios 9:7)', pix: 'CNPJ 00.000.000/0001-00', titular: 'Igreja Batista Monte Sião · Banco Exemplo' },
+    compose: f => clean([
+      T('titulo', f.titulo, 9 * fit(f.titulo, 16, 32), 'titulo'),
+      P('body', 'versiculo', f.versiculo, 3.2, 'versiculo'),
+      info([['Chave Pix', f.pix]], 'pix'),
+      P('meta', 'titular', f.titular, 2.8, 'titular'),
+    ]),
+    caption: f => `${f.titulo}. Pix: ${f.pix}`,
+  },
+  {
+    id: 'agradecimento', group: 'redes', label: 'Agradecimento', desc: 'Voluntários, equipes e parceiros', emoji: '🌾',
+    formats: SOCIAL, layouts: ['quatro', 'polaroid', 'fundo', 'cor', 'tipografico', 'classico'],
+    fields: [
+      { k: 'titulo', label: 'Título', max: 30, req: true },
+      { k: 'mensagem', label: 'Mensagem', max: 180, area: true },
+      { k: 'assinatura', label: 'Assinatura', max: 40 },
+    ],
+    defaults: { titulo: 'Muito obrigado!', mensagem: 'A cada voluntário que serviu no retiro: vocês fizeram tudo acontecer com amor e excelência.', assinatura: 'Liderança da igreja' },
+    compose: f => clean([
+      T('titulo', f.titulo, 10 * fit(f.titulo, 14, 30), 'titulo'),
+      P('body', 'mensagem', f.mensagem, 3.6, 'mensagem'),
+      P('meta', 'assinatura', f.assinatura, 3, 'assinatura'),
+    ]),
+    caption: f => `${f.titulo} ${f.mensagem || ''}`.trim(),
+  },
+  {
+    id: 'luto', group: 'doc', label: 'Nota de pesar', desc: 'Falecimento e condolências', emoji: '🕊️',
+    formats: ['feed', 'feed45', 'story', 'a4r'], layouts: ['classico', 'essencial', 'circulo', 'fundo'],
+    fields: [
+      { k: 'titulo', label: 'Título', max: 30, req: true },
+      { k: 'nome', label: 'Nome', max: 48, req: true },
+      { k: 'datas', label: 'Datas', max: 30, placeholder: '1950 – 2027' },
+      { k: 'mensagem', label: 'Mensagem', max: 220, area: true },
+    ],
+    defaults: { titulo: 'Nota de pesar', nome: 'Irmã Maria das Graças', datas: '1941 – 2027', mensagem: 'Com tristeza, mas com a esperança da ressurreição, comunicamos a partida da nossa irmã. Nossas orações estão com a família.' },
+    compose: f => clean([
+      P('kicker', 'titulo', f.titulo, 2.6, 'titulo'),
+      P('name', 'nome', f.nome, 7 * fit(f.nome, 22, 48), 'nome'),
+      P('meta', 'datas', f.datas, 3, 'datas'),
+      P('body', 'mensagem', f.mensagem, 3.2, 'mensagem'),
+    ]),
+    caption: f => `${f.titulo}: ${f.nome}. ${f.mensagem || ''}`.trim(),
+  },
+  {
     id: 'musica', group: 'culto', label: 'Slides de música', desc: 'Cole a letra, saem os slides', emoji: '🎵',
-    formats: ['telao'], layouts: ['moderno', 'classico', 'essencial', 'fundo'],
+    formats: ['telao'], layouts: ['moderno', 'classico', 'essencial', 'fundo', 'cor'],
     fields: [
       { k: 'titulo', label: 'Nome da música', max: 40, req: true, half: true },
       { k: 'autor', label: 'Autoria ou ministério', max: 40, half: true },

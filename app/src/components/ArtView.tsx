@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactNode } from 'react';
-import { FORMATS, LAYOUTS, TYPE, musicSlides } from '../lib/catalog';
+import { LAYOUTS, TYPE, getFormat, musicSlides } from '../lib/catalog';
 import { mix } from '../lib/color';
-import type { Adjust, Block, Combo, FormatId, Kit, LayoutId } from '../lib/types';
+import type { Adjust, Block, Combo, CustomSize, FormatId, Kit, LayoutId } from '../lib/types';
 
 export interface ArtSpec {
   type: string;
@@ -14,6 +14,9 @@ export interface ArtSpec {
   adjust: Record<string, Adjust>;
   /** só para slides de música: 0 = abertura */
   slide?: number;
+  custom?: CustomSize;
+  /** logo da igreja: aparece no cantinho quando a arte é de um ministério */
+  churchLogo?: string | null;
 }
 
 interface Props {
@@ -36,7 +39,7 @@ const NO_ADJ: Adjust = { dx: 0, dy: 0, s: 1 };
 
 export default function ArtView({ spec, scale = 1, editable, selected, onSelect, onAdjust, onPhotoTap, guides, onFit, artRef }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const fmt = FORMATS[spec.format];
+  const fmt = getFormat(spec.format, spec.custom);
   const type = TYPE[spec.type];
   const C = spec.combo;
   const u = Math.min(fmt.w, fmt.h) / 100;
@@ -162,9 +165,9 @@ export default function ArtView({ spec, scale = 1, editable, selected, onSelect,
         key={`ph${i}`}
         className={`photo p${i}${src ? '' : ' empty'}`}
         style={src ? { backgroundImage: `url("${src}")` } : undefined}
-        onClick={editable ? (e) => { e.stopPropagation(); onPhotoTap?.(i); } : undefined}
+        onClick={onPhotoTap ? (e) => { e.stopPropagation(); onPhotoTap(i); } : undefined}
       >
-        {!src && <span>{editable ? 'Toque para pôr uma foto' : ''}</span>}
+        {!src && <span>{onPhotoTap ? 'Toque para pôr uma foto' : ''}</span>}
       </div>
     );
   };
@@ -178,6 +181,8 @@ export default function ArtView({ spec, scale = 1, editable, selected, onSelect,
 
   const showLogo = !lyric;
   const kitName = spec.kit.name;
+  // a igreja sempre assina: no cantinho quando a arte é de ministério (e nos slides de letra)
+  const cornerLogo = spec.kit.ministry ? spec.churchLogo : lyric ? spec.kit.logo : null;
 
   return (
     <div
@@ -189,9 +194,11 @@ export default function ArtView({ spec, scale = 1, editable, selected, onSelect,
       {spec.layout === 'classico' && <><div className="frame" /><div className="frame2" /></>}
       {spec.layout === 'moderno' && <div className="bar" />}
       {spec.layout === 'tipografico' && <><div className="orb" /><div className="orb o2" /></>}
+      {spec.layout === 'cor' && <div className="slab" />}
       {photoSlots > 0 && <div className="photos">{Array.from({ length: photoSlots }, (_, i) => photo(i))}</div>}
       {spec.layout === 'fundo' && <div className="veil" />}
       {showLogo && spec.kit.logo && wrap('logo', 'b-logo', <img src={spec.kit.logo} alt="" draggable={false} />)}
+      {cornerLogo && wrap('logo2', 'b-logo2', <img src={cornerLogo} alt="" draggable={false} />)}
       {showLogo && kitName && wrap('marca', 'b-marca', <p style={{ fontSize: `calc(var(--u) * 2.4)` }}>{kitName}</p>)}
       <div className="content">{blocks.map(renderBlock)}</div>
       {guides && fmt.print && <div className="guide"><span>Margem segura 5 mm</span></div>}
@@ -215,7 +222,7 @@ export function AutoFrame(props: Omit<Props, 'scale'> & { maxW: number; maxH: nu
 
 /** Caixa que encaixa a arte num espaço (largura x altura máximos) mantendo a proporção. */
 export function ArtFrame({ spec, maxW, maxH, className, ...rest }: Omit<Props, 'scale'> & { maxW: number; maxH: number; className?: string }) {
-  const fmt = FORMATS[spec.format];
+  const fmt = getFormat(spec.format, spec.custom);
   const s = Math.min(maxW / fmt.w, maxH / fmt.h);
   return (
     <div className={`art-box ${className || ''}`} style={{ width: Math.round(fmt.w * s), height: Math.round(fmt.h * s) }}>

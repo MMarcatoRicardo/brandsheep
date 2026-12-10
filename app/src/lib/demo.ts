@@ -88,7 +88,7 @@ export function newArt(type: string, org: Org, authorId: string, kitId?: string)
     type, format: t.formats[0], layout: t.layouts.find(l => LAYOUTS[l].photos === 0) || t.layouts[0], combo: type === 'musica' ? 1 : 0,
     fields: { ...t.defaults }, photos: [], adjust: {}, createdAt: now, updatedAt: now,
     // culto e pregação nasce com a foto do pregador ao fundo (a pessoa troca pela dela)
-    ...(type === 'culto' ? { layout: 'fundo' as const, combo: 1, photos: [samplePath('pregador.webp')] } : {}),
+    ...(['culto', 'live', 'frase'].includes(type) ? { layout: t.layouts[0], combo: 1, photos: [samplePath('pregador.webp')] } : {}),
   };
 }
 

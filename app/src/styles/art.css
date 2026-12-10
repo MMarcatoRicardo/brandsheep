@@ -142,3 +142,69 @@
 .art.editing .blk.sel { outline: 2px solid #2F80ED; outline-offset: 3px; z-index: 8; }
 .art.editing .blk.is-hidden { opacity: .25; }
 .art .handle { position: absolute; right: -12px; bottom: -12px; width: 22px; height: 22px; border-radius: 50%; background: #2F80ED; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: nwse-resize; touch-action: none; }
+
+/* ---- Logo da igreja no cantinho (artes de ministério e slides) ---- */
+.art .b-logo2 { position: absolute; z-index: 4; width: calc(var(--u) * 7); height: calc(var(--u) * 7); right: calc(var(--u) * 5); bottom: calc(var(--u) * 4.5); opacity: .92; }
+.art .b-logo2 img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.l-classico .b-logo2 { right: calc(var(--u) * 8); bottom: calc(var(--u) * 8); }
+
+/* ---- Bloco de cor ---- */
+.l-cor .slab { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 34%; background: var(--a-ac); }
+.l-cor .slab::after { content: ""; position: absolute; left: var(--side); bottom: calc(var(--u) * -3); width: calc(var(--u) * 22); height: calc(var(--u) * 6); background: var(--a-fg); border-radius: calc(var(--u) * 3); opacity: .12; }
+.l-cor .b-logo { top: calc(17% - var(--u) * 8); left: var(--side); width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
+.l-cor .content { top: calc(34% + var(--u) * 7); bottom: calc(var(--u) * 12); justify-content: flex-start; }
+.l-cor .b-marca { text-align: left; }
+.l-cor .b-title h1, .l-cor .b-quote p { font-family: 'Bricolage Grotesque Variable', sans-serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.02; }
+.l-cor.o-land .slab { top: 0; bottom: 0; height: auto; width: 32%; }
+.l-cor.o-land .slab::after { display: none; }
+.l-cor.o-land .b-logo { top: calc(50% - var(--u) * 10); left: calc(16% - var(--u) * 10); width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+.l-cor.o-land .content { top: calc(var(--u) * 12); left: calc(32% + var(--u) * 8); justify-content: center; }
+.l-cor.o-land .b-marca { left: calc(32% + var(--u) * 8); }
+.l-cor.lyrics .content { left: calc(32% + var(--u) * 8); }
+
+/* ---- Foto redonda ---- */
+.l-circulo .photo.p0 { width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; left: calc(50% - var(--u) * 22); top: calc(var(--u) * 12); box-shadow: 0 0 0 calc(var(--u) * 1.2) var(--a-bg), 0 0 0 calc(var(--u) * 1.8) var(--a-ac); }
+.l-circulo .b-logo { width: calc(var(--u) * 10); height: calc(var(--u) * 10); top: calc(var(--u) * 5); left: calc(var(--u) * 6); }
+.l-circulo .content { top: calc(var(--u) * 62); bottom: calc(var(--u) * 11); align-items: center; text-align: center; justify-content: flex-start; }
+.l-circulo .b-info { justify-content: center; }
+.l-circulo.o-tall .photo.p0 { top: calc(var(--u) * 26); width: calc(var(--u) * 60); height: calc(var(--u) * 60); left: calc(50% - var(--u) * 30); }
+.l-circulo.o-tall .content { top: calc(var(--u) * 96); }
+.l-circulo.o-land .photo.p0 { left: auto; right: calc(var(--u) * 8); top: calc(50% - var(--u) * 30); width: calc(var(--u) * 60); height: calc(var(--u) * 60); }
+.l-circulo.o-land .content { top: calc(var(--u) * 14); right: calc(var(--u) * 76); align-items: flex-start; text-align: left; justify-content: center; }
+.l-circulo .b-title h1 { font-family: 'Bricolage Grotesque Variable', sans-serif; font-weight: 800; line-height: 1.04; }
+.l-circulo .b-quote p { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; }
+
+/* ---- Foto de revelação (polaroid) ---- */
+.l-polaroid { background: var(--a-soft); }
+.l-polaroid .photo.p0 { left: 14%; right: 14%; top: calc(var(--u) * 8); height: 50%; border: calc(var(--u) * 2.2) solid #fff; border-bottom-width: calc(var(--u) * 8); box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(0, 0, 0, .22); transform: rotate(-3deg); overflow: visible; }
+.l-polaroid .photo.p0::before { content: ""; position: absolute; top: calc(var(--u) * -4.5); left: calc(50% - var(--u) * 9); width: calc(var(--u) * 18); height: calc(var(--u) * 5); background: color-mix(in srgb, var(--a-ac) 70%, #fff); opacity: .85; transform: rotate(4deg); }
+.l-polaroid .b-logo { width: calc(var(--u) * 11); height: calc(var(--u) * 11); top: auto; bottom: calc(var(--u) * 5); left: calc(var(--u) * 6); }
+.l-polaroid .b-marca { text-align: right; left: auto; right: var(--side); bottom: calc(var(--u) * 6); max-width: 60%; }
+.l-polaroid .content { top: calc(50% + var(--u) * 16); bottom: calc(var(--u) * 17); align-items: center; text-align: center; justify-content: flex-start; }
+.l-polaroid .b-title h1 { font-family: 'Bricolage Grotesque Variable', sans-serif; font-weight: 800; }
+.l-polaroid .b-info { justify-content: center; }
+.l-polaroid.o-tall .photo.p0 { top: calc(var(--u) * 20); height: 46%; }
+.l-polaroid.o-tall .content { top: calc(46% + var(--u) * 34); }
+.l-polaroid.o-land .photo.p0 { left: auto; right: 7%; width: 40%; top: calc(var(--u) * 10); height: 70%; }
+.l-polaroid.o-land .content { top: calc(var(--u) * 12); right: 52%; bottom: calc(var(--u) * 18); align-items: flex-start; text-align: left; justify-content: center; }
+.l-polaroid.o-land .b-info { justify-content: flex-start; }
+
+/* ---- Quatro fotos ---- */
+.l-quatro .photo { width: calc(50% - var(--u) * .4); height: calc(23% - var(--u) * .4); }
+.l-quatro .photo.p0 { left: 0; top: 0; }
+.l-quatro .photo.p1 { right: 0; top: 0; }
+.l-quatro .photo.p2 { left: 0; top: 23%; }
+.l-quatro .photo.p3 { right: 0; top: 23%; }
+.l-quatro .content { top: calc(46% + var(--u) * 5); bottom: calc(var(--u) * 11); justify-content: flex-start; }
+.l-quatro .b-logo { left: calc(var(--u) * 5); top: calc(var(--u) * 5); width: calc(var(--u) * 11); height: calc(var(--u) * 11); filter: drop-shadow(0 calc(var(--u) * .4) calc(var(--u) * 1) rgba(0,0,0,.35)); }
+.l-quatro .b-marca { text-align: left; bottom: calc(var(--u) * 5); }
+.l-quatro .b-title h1 { font-family: 'Bricolage Grotesque Variable', sans-serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.02; }
+.l-quatro.o-land .photo { width: calc(23% - var(--u) * .4); height: calc(50% - var(--u) * .4); }
+.l-quatro.o-land .photo.p0 { left: auto; right: 23%; top: 0; }
+.l-quatro.o-land .photo.p1 { right: 0; top: 0; }
+.l-quatro.o-land .photo.p2 { left: auto; right: 23%; top: 50%; }
+.l-quatro.o-land .photo.p3 { right: 0; top: 50%; }
+.l-quatro.o-land .content { top: calc(var(--u) * 20); right: calc(46% + var(--u) * 6); justify-content: center; }
+
+/* espaço de foto vazio: dá para tocar mesmo fora do lápis */
+.art .photo.empty { cursor: pointer; }

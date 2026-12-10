@@ -1,7 +1,8 @@
-export type FormatId = 'feed' | 'feed45' | 'story' | 'telao' | 'a4r' | 'a4p';
+export type FormatId = 'feed' | 'feed45' | 'story' | 'telao' | 'youtube' | 'a4r' | 'a4p' | 'custom';
 export type LayoutId =
   | 'classico' | 'moderno' | 'essencial' | 'tipografico'
-  | 'fundo' | 'destaque' | 'duas' | 'tres';
+  | 'fundo' | 'destaque' | 'duas' | 'tres'
+  | 'cor' | 'circulo' | 'polaroid' | 'quatro';
 export type Role = 'admin' | 'voluntario';
 
 export interface Format {
@@ -14,7 +15,12 @@ export interface Format {
   /** multiplicador na exportação */
   scale: number;
   print: boolean;
+  /** tamanho da página do PDF, em mm (formatos de impressão) */
+  mm?: [number, number];
 }
+
+/** Tamanho livre escolhido pela pessoa */
+export interface CustomSize { w: number; h: number; unit: 'px' | 'cm' }
 
 export interface Field {
   k: string;
@@ -68,6 +74,7 @@ export interface Art {
   fields: Record<string, string>;
   photos: string[];
   adjust: Record<string, Adjust>;
+  custom?: CustomSize;
   createdAt: number;
   updatedAt: number;
 }

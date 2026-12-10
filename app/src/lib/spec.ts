@@ -5,7 +5,7 @@ import type { Art, Org } from './types';
 export function specOf(art: Art, org: Org, slide?: number): ArtSpec {
   const kit = org.kits.find(k => k.id === art.kitId) || org.kits[0];
   const combo = kit.combos[art.combo] || kit.combos[0] || { n: 'Padrão', bg: '#FFFFFF', fg: '#1C2A33', ac: '#A8743A' };
-  return { type: art.type, format: art.format, layout: art.layout, combo, kit, fields: art.fields, photos: art.photos, adjust: art.adjust, slide };
+  return { type: art.type, format: art.format, layout: art.layout, combo, kit, fields: art.fields, photos: art.photos, adjust: art.adjust, slide, custom: art.custom, churchLogo: org.kits[0]?.logo };
 }
 
 export function artTitle(art: Art) {

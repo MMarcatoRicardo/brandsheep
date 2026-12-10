@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { getFontEmbedCSS, toBlob } from 'html-to-image';
 import ArtView, { type ArtSpec } from '../components/ArtView';
-import { FORMATS, TYPE, musicSlides } from './catalog';
+import { TYPE, getFormat, musicSlides } from './catalog';
 
 /*
  * Exportação 100% no navegador: a arte é montada fora da tela em tamanho real,
@@ -29,7 +29,7 @@ async function withOffscreen<T>(spec: ArtSpec, fn: (el: HTMLElement) => Promise<
   try {
     flushSync(() => root.render(createElement(ArtView, { spec, artRef: (e: HTMLDivElement | null) => { el = e; } })));
     await document.fonts.ready;
-    await preload([spec.kit.logo || '', ...spec.photos]);
+    await preload([spec.kit.logo || '', spec.churchLogo || '', ...spec.photos]);
     // um quadro para o ajuste automático de fonte rodar com as fontes carregadas
     flushSync(() => root.render(createElement(ArtView, { spec: { ...spec }, artRef: (e: HTMLDivElement | null) => { el = e; } })));
     await new Promise(r => requestAnimationFrame(() => r(null)));
@@ -42,7 +42,7 @@ async function withOffscreen<T>(spec: ArtSpec, fn: (el: HTMLElement) => Promise<
 }
 
 export async function renderBlob(spec: ArtSpec, kind: 'png' | 'jpeg' = 'png', ratio?: number): Promise<Blob> {
-  const fmt = FORMATS[spec.format];
+  const fmt = getFormat(spec.format, spec.custom);
   return withOffscreen(spec, async el => {
     if (fontCSS === null) {
       try { fontCSS = await getFontEmbedCSS(el); } catch { fontCSS = ''; }
@@ -80,9 +80,9 @@ export async function toPNGFile(spec: ArtSpec) {
 /** PDF: uma página por arte. Para A4, página A4 de verdade (300 dpi). */
 export async function toPDFFile(specs: ArtSpec[], name: string, onProgress?: (i: number, n: number) => void) {
   const { jsPDF } = await import('jspdf');
-  const fmt = FORMATS[specs[0].format];
-  const unit = fmt.print ? 'mm' : 'px';
-  const size: [number, number] = fmt.print ? (fmt.w > fmt.h ? [297, 210] : [210, 297]) : [fmt.w * fmt.scale, fmt.h * fmt.scale];
+  const fmt = getFormat(specs[0].format, specs[0].custom);
+  const unit = fmt.mm ? 'mm' : 'px';
+  const size: [number, number] = fmt.mm ? fmt.mm : [fmt.w * fmt.scale, fmt.h * fmt.scale];
   const doc = new jsPDF({ orientation: fmt.w > fmt.h ? 'landscape' : 'portrait', unit, format: size, compress: true });
   for (let i = 0; i < specs.length; i++) {
     onProgress?.(i, specs.length);
