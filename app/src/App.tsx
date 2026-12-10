@@ -4,6 +4,9 @@ import { StoreProvider, useStore } from './lib/store';
 import Landing from './site/Landing';
 import NotFound from './site/NotFound';
 import Login from './site/Login';
+import Onboarding from './site/Onboarding';
+import Service from './site/Service';
+import Brand from './app/Brand';
 import Shell from './app/Shell';
 import Home from './app/Home';
 import Picker from './app/Picker';
@@ -39,11 +42,14 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/entrar" element={<Login />} />
+          <Route path="/comecar" element={<Onboarding />} />
+          <Route path="/servicos/:slug" element={<Service />} />
           <Route path="/app" element={<Guard><Shell /></Guard>}>
             <Route index element={<Home />} />
             <Route path="criar" element={<Picker />} />
             <Route path="artes" element={<Gallery />} />
             <Route path="ajustes" element={<Settings />} />
+            <Route path="marca/:kitId" element={<Brand />} />
           </Route>
           <Route path="/app/arte/:id" element={<Guard><Suspense fallback={<Loading />}><Editor /></Suspense></Guard>} />
           <Route path="/app/nova/:type" element={<Guard><Suspense fallback={<Loading />}><Editor /></Suspense></Guard>} />

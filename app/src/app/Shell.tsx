@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import { Icon, Sheep, Sheet } from '../components/ui';
 
@@ -20,14 +20,16 @@ export default function Shell() {
           <NavLink to="/app/criar"><Icon name="plus" />Criar</NavLink>
           <NavLink to="/app/artes"><Icon name="grid" />Minhas artes</NavLink>
           <NavLink to="/app/ajustes"><Icon name="gear" />Ajustes</NavLink>
+          <Link to="/" className="to-site"><Icon name="site" />Site</Link>
         </nav>
+        <Link to="/" className="icon-btn site-btn" aria-label="Voltar ao site da BrandSheep"><Icon name="site" /></Link>
         <button className="who" type="button" onClick={() => setWho(true)} aria-label={`Você está como ${me.name}. Trocar de pessoa`}>
           <span className="avatar">{me.name.replace(/^Pr\.\s*/, '').slice(0, 1)}</span>
           <span className="who-txt"><b>{me.name}</b><small>{me.role === 'admin' ? 'Admin' : 'Voluntário'}</small></span>
         </button>
       </header>
       {session?.demo && (
-        <p className="demo-band">Modo demonstração: igreja fictícia, e tudo fica salvo só neste aparelho.</p>
+        <p className="demo-band">{org.id === 'org-demo' ? 'Modo demonstração: igreja fictícia.' : 'Versão de teste.'} Tudo fica salvo só neste aparelho. <Link to="/">Voltar ao site</Link></p>
       )}
       <main className="page">
         <Outlet />
@@ -52,6 +54,7 @@ export default function Shell() {
           ))}
         </div>
         <div className="sheet-actions">
+          <Link className="btn btn-ghost" to="/"><Icon name="site" size={18} />Ir para o site</Link>
           <button className="btn btn-ghost" type="button" onClick={async () => { await logout(); nav('/'); }}>Sair</button>
         </div>
       </Sheet>
