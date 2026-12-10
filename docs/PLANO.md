@@ -208,10 +208,11 @@ Portfólio, conteúdo/blog, depoimentos. Depende de fotos e cases reais da igrej
 1. O site institucional (agência: marca, presença, eventos) e o portal ficam no mesmo domínio? Sugestão:
    `brandsheep.com.br` (site) e `app.brandsheep.com.br` (portal).
 2. Quem é o "dono" da conta Supabase/Cloudflare/gateway (e-mail da empresa)? Ideal: um e-mail da BrandSheep, não pessoal.
-3. Selo "feito com BrandSheep" no plano grátis: sim ou não?
-4. Fontes: posso usar só fontes do Google Fonts (livres para uso comercial)? Se a igreja tiver fonte própria, aceitar upload?
+3. ~~Selo no plano grátis~~ **sim** (09/12/2026).
+4. ~~Fontes~~ **só fontes livres** (09/12/2026).
 5. Versões da Bíblia: o versículo pode vir de uma busca automática (ARC/Almeida domínio público) ou a pessoa digita sempre?
-6. Igreja piloto: tem alguma para testar a Fase 1 no celular de um pastor de verdade?
+6. ~~Igreja piloto~~ não há; o Ricardo testa (09/12/2026).
+7. Contato real da agência (e-mail e WhatsApp): o site usa `contato@brandsheep.com.br`, que ainda precisa existir.
 
 ## 10. Registro
 
@@ -220,3 +221,4 @@ Portfólio, conteúdo/blog, depoimentos. Depende de fotos e cases reais da igrej
 | 09/12/2026 | Repo público próprio criado (`MMarcatoRicardo/brandsheep`) a pedido do Ricardo, para não depender do repo do Lucas. Pesquisa de Canva e concorrentes incorporada |
 | 09/12/2026 | Repo clonado, protótipo v0.2 lido e movido para `prototipo/`. Perguntas respondidas. Plano criado. Início da Fase 1 |
 | 09/12/2026 | **Fase 1 entregue em modo demonstração** (`app/`): landing, entrar, 404 com jogo, portal (início, criar, editor com lápis, artes, ajustes), 13 tipos, 6 formatos, 8 estilos, kits de ministério, lote de certificados, slides ZIP/PPTX, PDF 300 dpi, revisão LanguageTool, papéis admin × voluntário. Testado no Edge em 390 px e 1366 px: sem erros de JavaScript, PNG 1080×1350 e PDF de lote conferidos |
+| 09/12/2026 | **Rodada 2 (17 pedidos do Ricardo):** editor com barra de ícones à esquerda (estilo Canva) no computador; tamanho livre (px ou cm) e capa do YouTube; 20 tipos (+ oração, culto ao vivo, frase da pregação, convite, dízimos e ofertas, agradecimento, nota de pesar) e 12 estilos (+ bloco de cor, foto redonda, foto de revelação, quatro fotos); logo da igreja sempre no cantinho das artes de ministério; aviso claro quando o estilo precisa de foto; jornada guiada `/comecar` (nome, logo, cores sugeridas, ministérios); página de marca inteira com paletas prontas e cores tiradas da logo; páginas de serviço `/servicos/*` e chamadas de serviço dentro do portal; landing refeita com fotos e o tema das ovelhas (pasto na capa, ovelha negra do feed, antes e depois automático, rebanho entrando no aprisco); tela de entrar nova; volta ao site a partir do portal. Decisões: selo no plano grátis fica; só fontes livres; sem igreja piloto (o Ricardo testa) |

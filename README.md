@@ -14,11 +14,13 @@ preenche o essencial e toca em **Enviar**. A marca, as cores aprovadas, o contra
 
 ## O que já funciona (Fase 1, modo demonstração)
 
-- **13 tipos de arte**: certificado (batismo, EBD, apresentação, casamento, participação, membresia), aviso, culto e
-  pregação, versículo, aniversariantes, agenda, escala, evento, boas-vindas, datas especiais (Natal, Páscoa, Dia das Mães…),
-  boletim, convocação de assembleia e slides de música.
-- **6 formatos**: post 4:5, post quadrado, story e status do WhatsApp, telão 16:9, A4 em pé e A4 deitado.
-- **8 estilos**: Moderno, Clássico, Essencial, Letra grande, Foto de fundo, Foto em destaque, Duas fotos e Três fotos.
+- **20 tipos de arte**: certificado (batismo, EBD, apresentação, casamento, participação, membresia), aviso, culto e
+  pregação, culto ao vivo, frase da pregação, versículo, oração, aniversariantes, agenda, escala, evento, convite,
+  boas-vindas, agradecimento, datas especiais, dízimos e ofertas, boletim, convocação, nota de pesar e slides de música.
+- **Tamanhos**: post 4:5, post quadrado, story e status, telão 16:9, capa do YouTube, A4 e **tamanho livre** (px ou cm, ex.: faixa de 3 m).
+- **12 estilos**, entre eles foto de fundo, foto redonda, foto de revelação, bloco de cor e de 1 a 4 fotos.
+- **Jornada guiada** para configurar a igreja (nome, logo, cores sugeridas a partir da logo, ministérios).
+- **Serviços da agência** com página própria (`/servicos/...`) e chamadas dentro do portal.
 - **Lápis (edição livre)**: toque num texto, na logo ou numa foto, arraste, aumente ou diminua, esconda, desfaça e refaça.
 - **Marca da igreja e de cada ministério**: logo, paleta e combinações de cores com contraste conferido.
 - **Enviar pelo WhatsApp** com o menu de compartilhar do celular, já com legenda pronta. Também PNG e PDF para impressão (300 dpi).
