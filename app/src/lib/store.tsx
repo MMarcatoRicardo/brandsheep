@@ -18,6 +18,8 @@ interface Store {
   /** artes que o usuário atual pode ver (admin: todas; voluntário: só as dele) */
   visibleArts: Art[];
   enterDemo: () => Promise<void>;
+  /** cria a igreja da própria pessoa (jornada guiada), salva só neste aparelho por enquanto */
+  createOrg: (o: Org) => Promise<void>;
   logout: () => Promise<void>;
   switchUser: (id: string) => void;
   saveArt: (a: Art) => void;
@@ -63,6 +65,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSession(sess);
   }, [org]);
 
+  const createOrg = useCallback(async (o: Org) => {
+    const sess = { userId: o.members[0].id, demo: true };
+    await Promise.all([set(K.org, o), set(K.arts, []), set(K.session, sess)]).catch(() => {});
+    setOrg(o);
+    setArts([]);
+    setSession(sess);
+  }, []);
+
   const logout = useCallback(async () => { setSession(null); }, []);
   const switchUser = useCallback((id: string) => setSession(s => (s ? { ...s, userId: id } : s)), []);
 
@@ -105,7 +115,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return list.slice().sort((a, b) => b.updatedAt - a.updatedAt);
   }, [arts, me]);
 
-  const value: Store = { ready, session, org, me, arts, visibleArts, enterDemo, logout, switchUser, saveArt, deleteArt, duplicateArt, updateOrg, resetDemo };
+  const value: Store = { ready, session, org, me, arts, visibleArts, enterDemo, createOrg, logout, switchUser, saveArt, deleteArt, duplicateArt, updateOrg, resetDemo };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
