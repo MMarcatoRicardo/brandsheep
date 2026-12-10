@@ -14,7 +14,8 @@ const spaFallback = () => ({
 })
 
 export default defineConfig({
-  base: '/',
+  // No Pages sem domínio o site fica em /brandsheep/; com o domínio, na raiz. O workflow informa qual.
+  base: process.env.BASE_PATH ? `${process.env.BASE_PATH}/` : '/',
   plugins: [react(), spaFallback()],
   build: {
     chunkSizeWarningLimit: 900,
