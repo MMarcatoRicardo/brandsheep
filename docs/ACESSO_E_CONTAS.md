@@ -86,7 +86,7 @@ Casos de borda:
 - Pagamento recusado ou Pix vencido (depois): continua no plano atual e em `/assinar` com o motivo.
 - **Mensalidade atrasada: 3 dias de carência** (decidido em 10/12/2026), com aviso no portal e por e-mail
   (`status='atrasada'`, `atrasada_desde`). Passados os 3 dias, a igreja **volta para o Semente** (limites e selo do grátis)
-  até pagar. *A confirmar com o Ricardo:* voltar para o Semente ou ficar só leitura. **Nunca apagar artes por falta de pagamento.**
+  até pagar (decidido em 10/12/2026). **Nunca apagar artes por falta de pagamento.**
 
 ## B. Pessoa nova de uma igreja que já é cliente
 
@@ -151,6 +151,4 @@ Detalhes:
 | 3 | Dono das contas (Supabase, gateway, domínio) | **A conta Google pessoal do Ricardo.** O endereço não vai para o repo (público) |
 | 4 | Carência da mensalidade atrasada | **3 dias** |
 | 5 | Quem é `platform_admins` | **Ricardo e Lucas**, com os e-mails pessoais passados no chat (entram direto no banco, nunca no repo) |
-
-Ainda aberto:
-- Depois da carência: voltar para o Semente (sugestão) ou ficar só leitura.
+| 6 | Depois da carência | **Volta para o Semente** (limites e selo do grátis) até pagar; as artes ficam todas |
