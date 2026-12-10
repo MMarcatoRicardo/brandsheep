@@ -127,7 +127,7 @@ Casos de borda:
 
 Detalhes:
 - Lembrar a sessão no aparelho (o padrão do Supabase), com "Sair" no menu da pessoa (já existe).
-- Limite de tentativas de login (Supabase + captcha Turnstile depois de N erros), que é a porta 6 das 7 do CLAUDE.md.
+- Limite de tentativas de login (Supabase + captcha Turnstile depois de N erros), que é a porta 6 das 7 portas de segurança (formulário com limite de tentativas e anti-robô).
 - A demonstração continua existindo ao lado do login, sem misturar dados (a igreja fictícia segue no navegador).
 
 ---
