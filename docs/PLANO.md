@@ -40,7 +40,7 @@ Tudo neste plano serve a essa frase. Na dúvida entre "mais recurso" e "mais sim
 | Custo | Começar no **plano grátis** de tudo |
 | Revisão de texto | **Sem IA paga**: corretor ortográfico gratuito (LanguageTool). IA (Gemini grátis) só se faltar |
 | Dados | Pode guardar os textos das artes (nomes de membros inclusos) → Política de Privacidade precisa dizer isso |
-| Domínio | Ainda não registrado (`brandsheep.com.br` sugerido) |
+| Domínio | **`brandsheep.com.br` registrado** pelo Ricardo (09/12/2026). Falta apontar o DNS para o GitHub Pages |
 
 ## 3. Stack
 
@@ -219,3 +219,4 @@ Portfólio, conteúdo/blog, depoimentos. Depende de fotos e cases reais da igrej
 |---|---|
 | 09/12/2026 | Repo público próprio criado (`MMarcatoRicardo/brandsheep`) a pedido do Ricardo, para não depender do repo do Lucas. Pesquisa de Canva e concorrentes incorporada |
 | 09/12/2026 | Repo clonado, protótipo v0.2 lido e movido para `prototipo/`. Perguntas respondidas. Plano criado. Início da Fase 1 |
+| 09/12/2026 | **Fase 1 entregue em modo demonstração** (`app/`): landing, entrar, 404 com jogo, portal (início, criar, editor com lápis, artes, ajustes), 13 tipos, 6 formatos, 8 estilos, kits de ministério, lote de certificados, slides ZIP/PPTX, PDF 300 dpi, revisão LanguageTool, papéis admin × voluntário. Testado no Edge em 390 px e 1366 px: sem erros de JavaScript, PNG 1080×1350 e PDF de lote conferidos |
