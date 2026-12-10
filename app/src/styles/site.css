@@ -350,30 +350,21 @@ section[id] { scroll-margin-top: 110px; }
 .done-list li { display: flex; gap: 10px; align-items: center; }
 .done-list svg { color: var(--ok); }
 
-/* 404 */
-.nf { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(#CFE3EA, #EEF3E8 40%); }
+/* 404: corrida da ovelha (tudo dentro de .nf, para não vazar na landing) */
+.nf { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(#CFE3EA, #EEF3E8 55%); position: relative; }
 .nf-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; gap: 10px; }
 .nf-hud { display: flex; gap: 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .nf-title { text-align: center; padding: 0 18px; }
 .nf-title h1 { font-size: clamp(26px, 5vw, 44px); }
-.nf-title p { color: var(--muted); margin-top: 6px; }
-.field-scene { position: relative; flex: 1; margin-top: 12px; overflow: hidden; background: linear-gradient(#9CC28A, #7DAA6E); border-radius: 40px 40px 0 0; touch-action: manipulation; }
-.hill { position: absolute; border-radius: 50%; background: #8DB77C; }
-.hill.h1 { width: 70%; height: 40%; left: -10%; top: -18%; }
-.hill.h2 { width: 60%; height: 36%; right: -8%; top: -20%; background: #92BC82; }
-.pen { position: absolute; right: 3%; top: 26%; width: 23%; height: 56%; border: 6px solid #8A5D3B; border-radius: 12px; background: repeating-linear-gradient(90deg, transparent 0 18%, rgba(138, 93, 59, .35) 18% 21%); }
-.pen span { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); background: #8A5D3B; color: #FFF6DC; font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 8px; white-space: nowrap; }
-.lost { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 0; background: none; padding: 0; cursor: pointer; transition: left .5s ease, top .5s ease; touch-action: manipulation; }
-.lost svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .2)); }
-.lost.flip svg { transform: scaleX(-1); }
-.lost:not(.home) svg { animation: hop .5s ease-in-out infinite alternate; }
-.lost.home { width: 40px; height: 40px; margin: -20px 0 0 -20px; cursor: default; }
-@keyframes hop { to { transform: translateY(-4px); } }
-.lost.flip:not(.home) svg { animation-name: hopflip; }
-@keyframes hopflip { from { transform: scaleX(-1); } to { transform: scaleX(-1) translateY(-4px); } }
-.nf-end { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--surface); border-radius: 22px; padding: 20px 22px; text-align: center; box-shadow: var(--shadow); width: min(360px, 90%); display: flex; flex-direction: column; gap: 12px; }
-.nf-end b { font: 700 34px var(--serif); }
-.nf-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.nf-title p { color: var(--muted); margin-top: 6px; min-height: 2.6em; }
+.nf-run { position: relative; flex: 1; min-height: 240px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.nf-run canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nf-hint { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); background: rgba(255, 255, 255, .92); color: var(--ink); font-weight: 800; padding: 8px 16px; border-radius: 999px; box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; }
+.nf-end { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: var(--surface); border-radius: 22px; padding: 18px 22px; text-align: center; box-shadow: var(--shadow); width: min(380px, 92%); display: flex; flex-direction: column; gap: 8px; cursor: default; }
+.nf-end-k { font: 800 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--bronze); }
+.nf-end b { font: 700 32px var(--serif); }
+.nf-end-sub { color: var(--muted); font-size: 14px; }
+.nf-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .nf-links { position: absolute; bottom: calc(10px + var(--safe-b)); left: 0; right: 0; display: flex; gap: 18px; justify-content: center; font-weight: 700; }
 .nf-links a { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
 

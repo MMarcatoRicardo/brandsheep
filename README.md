@@ -29,7 +29,7 @@ preenche o essencial e toca em **Enviar**. A marca, as cores aprovadas, o contra
 - **Revisão de português** (LanguageTool) e ajustes automáticos (horário "19:00" vira "19h").
 - **Papéis**: o admin cuida da marca e vê todas as artes; o voluntário vê só as próprias.
 - **Datas chegando**: a tela inicial sugere a arte do próximo Natal, Páscoa e outras datas.
-- Landing com demonstrações interativas e **404 com jogo** (leve as ovelhas de volta ao aprisco).
+- Landing com demonstrações interativas e **404 com jogo** (corrida: a ovelha foge do pastor pulando troncos, cercas e lobos).
 
 ## Stack
 
@@ -56,6 +56,8 @@ app/
   src/app/               portal (início, criar, editor, artes, ajustes)
   src/site/              landing, entrar e 404
 docs/PLANO.md            produto, decisões, custos, planos e fases
+docs/ESTADO_ATUAL.md     onde estamos: o que está no ar, pendências, como rodar
+docs/ACESSO_E_CONTAS.md  próxima versão: login, pagamento e convites
 prototipo/               protótipo HTML original (v0.2)
 ```
 

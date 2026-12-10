@@ -188,10 +188,12 @@ celular **antes** de pagar ou configurar qualquer coisa.
 
 ### Fase 2: Contas de verdade
 Supabase: login e-mail/senha, recuperar senha, convite de voluntário por link, artes e kits no banco, fotos no Storage,
-RLS e testes de acesso (admin × voluntário × outra igreja). Deploy no Cloudflare Pages com domínio.
+RLS e testes de acesso (admin × voluntário × outra igreja). Os três caminhos de entrada (cliente novo que começa grátis
+no Semente, pessoa liberada pelo pastor, quem já tem conta) estão desenhados em [ACESSO_E_CONTAS.md](ACESSO_E_CONTAS.md).
+O site continua no GitHub Pages (front estático); domínio brandsheep.com.br quando o DNS estiver apontado.
 
 ### Fase 3: Dinheiro
-Planos e limites, Pix/cartão (Asaas ou Mercado Pago), período de teste, página de assinatura, Termos e Privacidade.
+Planos e limites, Pix/cartão (Asaas ou Mercado Pago), carência de 3 dias na mensalidade atrasada, página de assinatura, Termos e Privacidade.
 
 ### Fase 4: Poder
 Edição nível C (girar, camadas, inserir elementos, snap), fluxo de aprovação (voluntário envia, admin aprova),
@@ -207,7 +209,7 @@ Portfólio, conteúdo/blog, depoimentos. Depende de fotos e cases reais da igrej
 
 1. O site institucional (agência: marca, presença, eventos) e o portal ficam no mesmo domínio? Sugestão:
    `brandsheep.com.br` (site) e `app.brandsheep.com.br` (portal).
-2. Quem é o "dono" da conta Supabase/Cloudflare/gateway (e-mail da empresa)? Ideal: um e-mail da BrandSheep, não pessoal.
+2. ~~Dono das contas~~ **a conta Google pessoal do Ricardo** é dona do domínio, Supabase e o resto (10/12/2026; o endereço fica fora do repo).
 3. ~~Selo no plano grátis~~ **sim** (09/12/2026).
 4. ~~Fontes~~ **só fontes livres** (09/12/2026).
 5. Versões da Bíblia: o versículo pode vir de uma busca automática (ARC/Almeida domínio público) ou a pessoa digita sempre?
@@ -222,3 +224,5 @@ Portfólio, conteúdo/blog, depoimentos. Depende de fotos e cases reais da igrej
 | 09/12/2026 | Repo clonado, protótipo v0.2 lido e movido para `prototipo/`. Perguntas respondidas. Plano criado. Início da Fase 1 |
 | 09/12/2026 | **Fase 1 entregue em modo demonstração** (`app/`): landing, entrar, 404 com jogo, portal (início, criar, editor com lápis, artes, ajustes), 13 tipos, 6 formatos, 8 estilos, kits de ministério, lote de certificados, slides ZIP/PPTX, PDF 300 dpi, revisão LanguageTool, papéis admin × voluntário. Testado no Edge em 390 px e 1366 px: sem erros de JavaScript, PNG 1080×1350 e PDF de lote conferidos |
 | 09/12/2026 | **Rodada 2 (17 pedidos do Ricardo):** editor com barra de ícones à esquerda (estilo Canva) no computador; tamanho livre (px ou cm) e capa do YouTube; 20 tipos (+ oração, culto ao vivo, frase da pregação, convite, dízimos e ofertas, agradecimento, nota de pesar) e 12 estilos (+ bloco de cor, foto redonda, foto de revelação, quatro fotos); logo da igreja sempre no cantinho das artes de ministério; aviso claro quando o estilo precisa de foto; jornada guiada `/comecar` (nome, logo, cores sugeridas, ministérios); página de marca inteira com paletas prontas e cores tiradas da logo; páginas de serviço `/servicos/*` e chamadas de serviço dentro do portal; landing refeita com fotos e o tema das ovelhas (pasto na capa, ovelha negra do feed, antes e depois automático, rebanho entrando no aprisco); tela de entrar nova; volta ao site a partir do portal. Decisões: selo no plano grátis fica; só fontes livres; sem igreja piloto (o Ricardo testa) |
+| 10/12/2026 | **Publicado no GitHub Pages** em `mmarcatoricardo.github.io/brandsheep/` (PR #2: build usa o caminho informado pelo Pages; vira `/` quando o domínio entrar). Domínio registrado no registro.br, zona em modo avançado; faltam as entradas A e CNAME. Fluxos de acesso da Fase 2 desenhados em [ACESSO_E_CONTAS.md](ACESSO_E_CONTAS.md) a pedido do Ricardo (cliente novo só entra pagando, de preferência com aprovação automática; pessoa liberada pelo pastor em Ajustes; quem já tem conta entra direto na igreja). Passagem de bastão em [ESTADO_ATUAL.md](ESTADO_ATUAL.md) |
+| 10/12/2026 | **Decisões da Fase 2:** o plano grátis (Semente) continua e o cliente novo começa sem pagar; pagamento fica para depois; a conta Google pessoal do Ricardo é dona do domínio e das contas; 3 dias de carência na mensalidade atrasada. **404 nova:** corrida infinita (a ovelha foge do pastor pulando troncos, cercas e lobos; ao bater, o pastor a pega no colo), no lugar do jogo de tocar nas ovelhas. **Prévia do WhatsApp:** `og:image`, `og:url` e `canonical` passam a usar o endereço informado pelo Pages no build (antes apontavam para o domínio, que ainda não respondia). O CSS da 404 antiga vazava no pasto da landing (`.hill` e `@keyframes hop` sem escopo) e saiu |
