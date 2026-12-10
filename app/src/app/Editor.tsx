@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store';
-import { FORMATS, LAYOUTS, TYPE, musicSlides } from '../lib/catalog';
+import { DEFAULT_CUSTOM, LAYOUTS, TYPE, getFormat, musicSlides } from '../lib/catalog';
 import { newArt } from '../lib/demo';
 import { specOf } from '../lib/spec';
 import { contrast, fmtRatio } from '../lib/color';
@@ -12,14 +12,15 @@ import { baseName, download, musicSpecs, shareOrDownload, slug, toPDFFile, toPNG
 import { ArtFrame } from '../components/ArtView';
 import { FieldInput, FieldList } from '../components/Fields';
 import { Icon, Sheet, useToast } from '../components/ui';
-import type { Adjust, Art, FormatId, LayoutId } from '../lib/types';
+import { ServiceHint } from '../components/ServiceHint';
+import type { Adjust, Art, CustomSize, FormatId, LayoutId } from '../lib/types';
 
 type Tab = 'textos' | 'estilo' | 'formato' | 'cores' | 'fotos' | 'marca';
 
 /** Campos que cada bloco da arte edita quando a pessoa toca nele com o lápis. */
 function fieldsForBlock(id: string, type: string): string[] {
   const keys = TYPE[type].fields.map(f => f.k);
-  if (id === 'info') return ['data', 'hora', 'local'].filter(k => keys.includes(k));
+  if (id === 'info') return ['data', 'hora', 'local', 'pix'].filter(k => keys.includes(k));
   if (id === 'sigs') return ['ass1', 'cargo1', 'ass2', 'cargo2'].filter(k => keys.includes(k));
   if (id === 'data') return ['local', 'data'].filter(k => keys.includes(k));
   if (id.startsWith('lyric-')) return ['letra'];
@@ -101,6 +102,7 @@ export default function Editor() {
   const [guides, setGuides] = useState(false);
   const [sugg, setSugg] = useState<Suggestion[] | null>(null);
   const [spellState, setSpellState] = useState<string>('');
+  const [photoAsk, setPhotoAsk] = useState(0);
   const photoInput = useRef<HTMLInputElement>(null);
   const photoSlot = useRef(0);
 
@@ -112,8 +114,8 @@ export default function Editor() {
     if (!el) return;
     const calc = () => {
       const wide = window.innerWidth >= 980;
-      const w = el.clientWidth - 24;
-      const h = wide ? Math.min(window.innerHeight - 220, 760) : Math.min(window.innerHeight * 0.5, 520);
+      const w = el.clientWidth - (window.innerWidth >= 980 ? 64 : 24);
+      const h = wide ? Math.min(window.innerHeight - 200, 980) : Math.min(window.innerHeight * 0.5, 520);
       setBox({ w: Math.max(200, w), h: Math.max(220, h) });
     };
     calc();
@@ -149,7 +151,7 @@ export default function Editor() {
   const nSlides = isMusic ? musicSlides(art.fields.letra).length + 1 : 0;
   const curSlide = Math.min(slide, Math.max(0, nSlides - 1));
   const spec = specOf(art, org, isMusic ? curSlide : undefined);
-  const fmt = FORMATS[art.format];
+  const fmt = getFormat(art.format, art.custom);
   const checks = qualityChecks(spec, fitInfo.k, fitInfo.overflow);
   const problems = checks.filter(c => !c.ok).length;
   const photoLayouts = T.layouts.filter(l => LAYOUTS[l].photos > 0);
@@ -160,6 +162,13 @@ export default function Editor() {
   const curAdj = (bid: string): Adjust => art.adjust[bid] || { dx: 0, dy: 0, s: 1 };
   const selFields = sel ? fieldsForBlock(sel, art.type) : [];
 
+  const chooseLayout = (l: LayoutId) => {
+    commit(a => ({ ...a, layout: l }));
+    if (LAYOUTS[l].photos > 0 && !art.photos.slice(0, LAYOUTS[l].photos).some(Boolean)) {
+      setPhotoAsk(LAYOUTS[l].photos);
+      setTab('fotos');
+    }
+  };
   const pickPhoto = (slot: number) => { photoSlot.current = slot; photoInput.current?.click(); };
   const setPhoto = (slot: number, url: string) => commit(a => {
     const photos = a.photos.slice();
@@ -225,13 +234,16 @@ export default function Editor() {
     setSugg(list => list?.filter(y => y !== s).map(y => (y.field === s.field && y.offset > s.offset ? { ...y, offset: y.offset + delta } : y)) || null);
   };
 
-  const TABS: [Tab, string][] = [
-    ['textos', 'Textos'], ['estilo', 'Estilo'],
-    ...(T.formats.length > 1 ? [['formato', 'Formato']] as [Tab, string][] : []),
-    ['cores', 'Cores'],
-    ...(photoLayouts.length ? [['fotos', 'Fotos']] as [Tab, string][] : []),
-    ...(org.kits.length > 1 ? [['marca', 'Marca']] as [Tab, string][] : []),
+  const TABS: [Tab, string, string][] = [
+    ['textos', 'Textos', 'text'], ['estilo', 'Estilos', 'layers'], ['formato', 'Tamanho', 'resize'],
+    ['cores', 'Cores', 'palette'],
+    ...(photoLayouts.length ? [['fotos', 'Fotos', 'photo']] as [Tab, string, string][] : []),
+    ...(org.kits.length > 1 ? [['marca', 'Marca', 'tag']] as [Tab, string, string][] : []),
   ];
+  const TAB_TITLE: Record<Tab, string> = { textos: 'Textos da arte', estilo: 'Estilos', formato: 'Tamanho', cores: 'Cores da marca', fotos: 'Fotos', marca: 'Para quem é a arte' };
+  const formats: FormatId[] = [...T.formats, 'custom'];
+  const setCustom = (c: CustomSize) => commit(a => ({ ...a, format: 'custom', custom: c }), 'custom');
+  const custom = art.custom || DEFAULT_CUSTOM;
 
   return (
     <div className={`editor${editMode ? ' is-editing' : ''}`}>
@@ -243,6 +255,11 @@ export default function Editor() {
         </div>
         <button type="button" className="icon-btn" aria-label="Desfazer" onClick={undo} disabled={!past.length}><Icon name="undo" /></button>
         <button type="button" className="icon-btn" aria-label="Refazer" onClick={redo} disabled={!future.length}><Icon name="redo" /></button>
+        <div className="ed-head-actions">
+          <button type="button" className={`btn btn-ghost${editMode ? ' on' : ''}`} onClick={() => { setEditMode(m => !m); setSel(null); }} aria-pressed={editMode}><Icon name={editMode ? 'check' : 'pencil'} size={18} />{editMode ? 'Concluir edição' : 'Editar na arte'}</button>
+          <button type="button" className="btn btn-ghost" onClick={() => setMore(true)}><Icon name="download" size={18} />Baixar</button>
+          <button type="button" className="btn btn-wa" onClick={onSend} disabled={!!busy}><Icon name="wa" fill size={18} />{isMusic ? 'Enviar slides' : 'Enviar'}</button>
+        </div>
       </header>
 
       <div className="ed-body">
@@ -287,11 +304,16 @@ export default function Editor() {
           </div>
         </div>
 
-        <div className="ed-panel">
-          <div className="tabs chips" role="tablist" aria-label="Ajustar a arte">
-            {TABS.map(([k, l]) => <button key={k} type="button" role="tab" className="chip" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
-          </div>
+        <nav className="ed-rail" role="tablist" aria-label="Ajustar a arte">
+          {TABS.map(([k, l, ic]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+              <Icon name={ic} /><span>{l}</span>
+            </button>
+          ))}
+        </nav>
 
+        <div className="ed-panel">
+          <h2 className="panel-title">{TAB_TITLE[tab]}</h2>
           <div className="tab-body" role="tabpanel">
             {tab === 'textos' && (
               <>
@@ -332,7 +354,8 @@ export default function Editor() {
             {tab === 'estilo' && (
               <div className="layout-grid">
                 {T.layouts.map(l => (
-                  <button key={l} type="button" className={`layout-opt${art.layout === l ? ' on' : ''}`} aria-pressed={art.layout === l} onClick={() => commit(a => ({ ...a, layout: l as LayoutId }))}>
+                  <button key={l} type="button" className={`layout-opt${art.layout === l ? ' on' : ''}`} aria-pressed={art.layout === l} onClick={() => chooseLayout(l as LayoutId)}>
+                    {LAYOUTS[l].photos > 0 && <span className="needs-photo"><Icon name="photo" size={14} />{LAYOUTS[l].photos > 1 ? `${LAYOUTS[l].photos} fotos` : 'com foto'}</span>}
                     <span className="thumb-stage mini"><ArtFrame spec={{ ...specOf(art, org, isMusic ? curSlide : undefined), layout: l, adjust: {}, photos: art.photos.some(Boolean) ? art.photos : SAMPLE_PHOTOS.slice(0, 3).map(s => samplePath(s.file)) }} maxW={104} maxH={110} /></span>
                     <b>{LAYOUTS[l].label}</b>
                     <small>{LAYOUTS[l].note}</small>
@@ -343,8 +366,8 @@ export default function Editor() {
 
             {tab === 'formato' && (
               <div className="fmt-list">
-                {T.formats.map(f => {
-                  const F = FORMATS[f];
+                {formats.map(f => {
+                  const F = getFormat(f, f === 'custom' ? custom : undefined);
                   const r = F.w / F.h;
                   return (
                     <button key={f} type="button" className={`fmt-opt${art.format === f ? ' on' : ''}`} aria-pressed={art.format === f} onClick={() => commit(a => ({ ...a, format: f as FormatId }))}>
@@ -353,6 +376,24 @@ export default function Editor() {
                     </button>
                   );
                 })}
+                {art.format === 'custom' && (
+                  <div className="custom-size card">
+                    <div className="grid2">
+                      <div className="field"><label htmlFor="cw">Largura</label><input id="cw" type="number" inputMode="decimal" min={1} value={custom.w} onChange={e => setCustom({ ...custom, w: Math.max(1, Math.min(custom.unit === 'cm' ? 500 : 6000, +e.target.value || 1)) })} /></div>
+                      <div className="field"><label htmlFor="ch">Altura</label><input id="ch" type="number" inputMode="decimal" min={1} value={custom.h} onChange={e => setCustom({ ...custom, h: Math.max(1, Math.min(custom.unit === 'cm' ? 500 : 6000, +e.target.value || 1)) })} /></div>
+                    </div>
+                    <div className="chips" role="group" aria-label="Unidade">
+                      <button type="button" className="chip" aria-pressed={custom.unit === 'px'} onClick={() => setCustom({ w: 1080, h: 1080, unit: 'px' })}>Pixels (tela)</button>
+                      <button type="button" className="chip" aria-pressed={custom.unit === 'cm'} onClick={() => setCustom({ w: 100, h: 50, unit: 'cm' })}>Centímetros (impressão)</button>
+                    </div>
+                    <span className="lbl" style={{ marginTop: 12 }}>Sugestões</span>
+                    <div className="chips">
+                      {([['Faixa 3 × 1 m', { w: 300, h: 100, unit: 'cm' }], ['Banner 60 × 90 cm', { w: 60, h: 90, unit: 'cm' }], ['Panfleto A5', { w: 14.8, h: 21, unit: 'cm' }], ['Cartão 9 × 5 cm', { w: 9, h: 5, unit: 'cm' }], ['Capa do Facebook', { w: 1640, h: 624, unit: 'px' }], ['WhatsApp quadrado', { w: 1080, h: 1080, unit: 'px' }]] as [string, CustomSize][]).map(([l, c]) => (
+                        <button key={l} type="button" className="chip" onClick={() => setCustom(c)}>{l}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {fmt.print && (
                   <label className="toggle"><input type="checkbox" checked={guides} onChange={e => setGuides(e.target.checked)} />Mostrar a margem segura de impressão</label>
                 )}
@@ -371,16 +412,23 @@ export default function Editor() {
                   );
                 })}
                 <p className="note">Só aparecem as combinações aprovadas na marca {kit.ministry ? `do ${kit.name}` : 'da igreja'}.</p>
+                <ServiceHint kind="paleta" />
               </div>
             )}
 
             {tab === 'fotos' && (
               <div className="photos-tab">
+                {photoAsk > 0 && slots > 0 && !Array.from({ length: slots }, (_, i) => art.photos[i]).every(Boolean) && (
+                  <div className="photo-ask">
+                    <Icon name="photo" />
+                    <p><b>Esse estilo usa {slots > 1 ? `${slots} fotos` : 'uma foto'}.</b> Escolha do celular ou use uma das fotos de exemplo abaixo. Na arte, o espaço listrado mostra onde a foto entra.</p>
+                  </div>
+                )}
                 {slots === 0 ? (
                   <>
                     <p className="muted">Este estilo é só com texto. Escolha um estilo com foto:</p>
                     <div className="chips">
-                      {photoLayouts.map(l => <button key={l} type="button" className="chip" onClick={() => commit(a => ({ ...a, layout: l }))}>{LAYOUTS[l].label}</button>)}
+                      {photoLayouts.map(l => <button key={l} type="button" className="chip" onClick={() => chooseLayout(l)}>{LAYOUTS[l].label}</button>)}
                     </div>
                   </>
                 ) : (
@@ -418,6 +466,8 @@ export default function Editor() {
                     <span className="kit-sw">{k.palette.slice(0, 4).map(p => <i key={p.h + p.n} style={{ background: p.h }} />)}</span>
                   </button>
                 ))}
+                <p className="note">A logo da igreja aparece sempre: nas artes de ministério, ela fica no cantinho.</p>
+                <ServiceHint kind="ministerio" />
               </div>
             )}
           </div>
